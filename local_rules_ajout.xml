@@ -8,4 +8,13 @@
       <id>T1098</id>
     </mitre>
   </rule>
+  <!-- Wazuh donne le niveau 5 à tout nouveau fichier. Un .php dans le dossier partagé peut être une porte dérobée. -->
+  <rule id="100011" level="12">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)\.php$</field>
+    <description>Fichier PHP ajouté dans un dossier surveillé</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+  </rule>
 </group>

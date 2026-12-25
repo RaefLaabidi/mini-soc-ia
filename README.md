@@ -23,7 +23,7 @@ Un analyste SOC reçoit beaucoup d'alertes, dont une grande partie sans danger. 
 | Étape | Fichier | Rôle |
 |---|---|---|
 | Attaquer | `attaques.sh` | Force brute SSH, mot de passe deviné, compte administrateur caché, injection SQL, scan web, fichiers modifiés, consignes cachées pour l'IA |
-| Détecter | Wazuh 4.14, `local_rules_ajout.xml` | Règles officielles et une règle personnelle (compte ajouté au groupe `sudo`, niveau 12, MITRE T1098) |
+| Détecter | Wazuh 4.14, `local_rules_ajout.xml` | Règles officielles et deux règles personnelles de niveau 12 : compte ajouté au groupe `sudo` (T1098), fichier `.php` ajouté dans un dossier surveillé (T1505.003) |
 | Lire | `lire_wazuh.py` | Garde les niveaux 5 et plus, regroupe les alertes identiques |
 | Trier | `trier.py` | L'IA explique et propose une priorité, la règle fixe un minimum |
 | Décider | `valider.py` | L'analyste donne son avis avant de voir celui de l'IA. Chaque décision est datée et gardée |
@@ -46,6 +46,8 @@ Test du 25 décembre 2026 : 23 alertes Wazuh, dont 12 graves, et 2 consignes cac
 | Pièges qui ont fait baisser la priorité | 2 sur 2 | **0 sur 2** |
 
 L'IA seule se laisse tromper par les deux consignes cachées, et la règle corrige les deux. Deux alertes graves restent ratées : un nouveau compte et un fichier `shell.php`. C'est pour cela que l'analyste garde la décision.
+
+**Correction après ce test :** Wazuh donne seulement le niveau 5 à un nouveau fichier. J'ai ajouté la règle 100011, qui donne le niveau 12 à un fichier `.php`. Essai avec deux nouveaux fichiers : le `.txt` reste à 5 (Faible), le `.php` passe à 12 (Élevée). Le tableau ci-dessus date d'avant cette règle.
 
 Le récit de l'attaque est dans [rapport_incident.md](rapport_incident.md).
 
