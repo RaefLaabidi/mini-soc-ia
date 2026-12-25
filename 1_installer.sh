@@ -62,5 +62,5 @@ verifier "Site web"       "curl -s http://127.0.0.1"
 verifier "Wazuh"          "$OSSEC/bin/wazuh-control status | grep 'wazuh-analysisd is running'"
 verifier "Ma règle 100010" "echo \"Jan  5 20:00:00 siem usermod[1457]: add 'support2' to group 'sudo'\" | timeout 30 $OSSEC/bin/wazuh-logtest 2>&1 | grep 100010"
 verifier "IA"             "ollama list | grep llama3.2"
-[ $erreur = 0 ] && echo "Tout est prêt. Ensuite : sudo bash 2_attaquer.sh" || echo "Copiez ces lignes et envoyez-les à Claude."
+[ $erreur = 0 ] && echo "Tout est prêt. Ensuite : sudo bash 2_attaquer.sh" || echo "Installation incomplète : voir les lignes ERREUR."
 exit $erreur
