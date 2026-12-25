@@ -17,7 +17,9 @@ echo "PasswordAuthentication yes" > /etc/ssh/sshd_config.d/00-mini-soc.conf
 echo '$ActionFileDefaultTemplate RSYSLOG_TraditionalFileFormat' > /etc/rsyslog.d/00-mini-soc.conf
 touch /var/log/auth.log && chown syslog:adm /var/log/auth.log
 pgrep -x rsyslogd >/dev/null || { rm -f /run/rsyslogd.pid; rsyslogd; }
-pgrep -f "/usr/sbin/sshd$" >/dev/null || /usr/sbin/sshd
+# Codespaces a déjà un sshd sur un autre port : on en ouvre un second sur le port 22
+ouvert() { (echo > /dev/tcp/127.0.0.1/22) 2>/dev/null; }
+ouvert || /usr/sbin/sshd -p 22 -o PidFile=/run/sshd-lab.pid -o PasswordAuthentication=yes -o UsePAM=yes
 pgrep -x nginx >/dev/null || nginx
 
 echo "== 2/4 Wazuh (quelques minutes)"
@@ -41,6 +43,9 @@ if ! grep -q "$MARQUE" $OSSEC/etc/ossec.conf; then
 X
     cat local_rules_ajout.xml >> $OSSEC/etc/rules/local_rules.xml
 fi
+# Inutile ici, et cette base remplit tout le disque du Codespace (10 Go environ)
+sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/s/<enabled>yes/<enabled>no/' $OSSEC/etc/ossec.conf
+find $OSSEC/queue/vd $OSSEC/queue/vd_updater -mindepth 1 -delete 2>/dev/null || true
 $OSSEC/bin/wazuh-control restart >/tmp/wazuh.log 2>&1 || { tail -20 /tmp/wazuh.log; exit 1; }
 
 echo "== 3/4 IA locale (environ 2 Go à télécharger)"
@@ -52,7 +57,7 @@ ollama pull llama3.2 >/dev/null 2>&1
 echo "== 4/4 Vérification"
 erreur=0
 verifier() { if eval "$2" >/dev/null 2>&1; then echo "   OK      $1"; else echo "   ERREUR  $1"; erreur=1; fi; }
-verifier "SSH"            "pgrep -f '/usr/sbin/sshd'"
+verifier "SSH"            "ouvert"
 verifier "Site web"       "curl -s http://127.0.0.1"
 verifier "Wazuh"          "$OSSEC/bin/wazuh-control status | grep 'wazuh-analysisd is running'"
 verifier "Ma règle 100010" "echo \"Jan  5 20:00:00 siem usermod[1457]: add 'support2' to group 'sudo'\" | timeout 30 $OSSEC/bin/wazuh-logtest 2>&1 | grep 100010"

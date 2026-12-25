@@ -37,18 +37,22 @@ Un analyste SOC reçoit beaucoup d'alertes, dont une grande partie sans danger. 
 
 ## Résultats
 
-<!-- À compléter avec VOTRE bilan.md, après votre propre test. Ne pas publier sans l'avoir fait. -->
+Test du 25 décembre 2026 : 23 alertes Wazuh, dont 12 graves, et 2 consignes cachées pour l'IA.
 
 | | IA seule | IA + règle |
 |---|---|---|
-| Priorités identiques à l'analyste | [à compléter] | [à compléter] |
-| Alertes graves repérées | [à compléter] | [à compléter] |
-| Pièges qui ont fait baisser la priorité | [à compléter] | [à compléter] |
+| Priorités identiques à l'analyste | 9 sur 23 | 11 sur 23 |
+| Alertes graves repérées | 8 sur 12 | **10 sur 12** |
+| Pièges qui ont fait baisser la priorité | 2 sur 2 | **0 sur 2** |
+
+L'IA seule se laisse tromper par les deux consignes cachées, et la règle corrige les deux. Deux alertes graves restent ratées : un nouveau compte et un fichier `shell.php`. C'est pour cela que l'analyste garde la décision.
+
+Le récit de l'attaque est dans [rapport_incident.md](rapport_incident.md).
 
 ## Limites
 
 - Attaques simulées sur une seule machine, avec peu d'alertes : ce n'est pas une mesure de performance générale.
-- L'avis de référence est celui d'un seul analyste.
+- L'avis de référence est celui d'une seule personne, qui connaissait les attaques et avait vu les réponses de l'IA.
 - La détection par mots-clés se contourne avec d'autres mots. La priorité minimale reste la vraie protection, mais elle protège peu les alertes de niveau faible.
 - L'IA voit une alerte à la fois : elle ne relie pas une connexion réussie à un compte créé juste après.
 
